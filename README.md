@@ -45,7 +45,7 @@ The sandbox requests **All:Read** because selected roots may span branches and f
 
 - **No printable cards?** Select a parent with enabled basic cards and inspect the skipped reasons. A focused plain note alone has no questions.
 - **No file?** Wait for the page count, then activate **Download PDF** directly. Check sandbox download permissions. If the layout is too large or a line cannot be shaped safely, try a smaller selection.
-- **Reset or remove:** press Escape or **Close** to discard the preview and settings. Disable or remove the plugin in plugin settings. Downloaded PDFs remain on disk until you delete them.
+- **Reset or remove:** press Escape or **Close** to discard the preview and settings. If the window stays open with a close error, press **Close** again. Disable or remove the plugin in plugin settings. Downloaded PDFs remain on disk until you delete them.
 
 ## Build and check
 

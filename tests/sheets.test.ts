@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { PDFDocument, PageSizes } from 'pdf-lib';
-import { printer, worksheet } from '../src/pdf';
+import { exceedsTextLimit, printer, worksheet } from '../src/pdf';
 import { oversized, sample } from './fixtures';
 
 const pdf = printer(readFileSync('assets/Lato-Regular.ttf'));
@@ -52,6 +52,18 @@ test('empty, excessive, cancelled and unprintable exports do not emit a partial 
   await assert.rejects(pdf.generate(worksheet([{ ...sample[0], answer: 'x'.repeat(250001) }], 'Study sheet'), 'A4', signal), /too large/);
   await assert.rejects(pdf.generate(worksheet(sample, 'Study sheet'), 'A4', AbortSignal.abort()), { name: 'AbortError' });
   await assert.rejects(pdf.generate(worksheet([{ ...sample[0], question: '\u0378' }], 'Practice test'), 'A4', signal), /U\+0378/);
+});
+
+test('preview and PDF text limits apply only to the selected layout', async () => {
+  const card = { question: 'X', answer: 'y'.repeat(249_999), reverse: false };
+  assert.equal(exceedsTextLimit(worksheet([card], 'Study sheet').rows), false);
+  card.answer += 'z';
+  const study = worksheet([card], 'Study sheet');
+  assert.equal(exceedsTextLimit(study.rows), true);
+  await assert.rejects(pdf.generate(study, 'Letter', signal), /too large/);
+  const practice = worksheet([card], 'Practice test');
+  assert.equal(exceedsTextLimit(practice.rows), false);
+  assert.equal((await pdf.generate(practice, 'Letter', signal)).pages, 1);
 });
 
 test('the renderer can yield on engines without Promise.withResolvers', async t => {
