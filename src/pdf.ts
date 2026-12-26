@@ -124,9 +124,7 @@ export function printer(bytes: Uint8Array, shaper?: Shaper) {
       if (y - frame - rows * line < bottom) page = undefined;
       do {
         if (performance.now() - lastYield > 30) {
-          const { promise, resolve } = Promise.withResolvers<void>();
-          setTimeout(resolve, 0);
-          await promise;
+          await new Promise<void>(resolve => setTimeout(resolve, 0));
           lastYield = performance.now();
         }
         signal.throwIfAborted();

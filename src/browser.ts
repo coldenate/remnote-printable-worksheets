@@ -61,9 +61,7 @@ export async function browserShaper(lato: Uint8Array<ArrayBuffer>): Promise<Shap
       ctx.textAlign = 'left';
       ctx.fillStyle = '#1a2636';
       ctx.fillText(text, left, top);
-      const { promise, resolve } = Promise.withResolvers<Blob | null>();
-      canvas.toBlob(resolve, 'image/jpeg', .98);
-      const blob = await promise;
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', .98));
       if (!blob || blob.type !== 'image/jpeg') throw new Error('This browser cannot encode worksheet text images.');
       const ratio = Math.min(1 / scale, (line - 1) / height);
       return { bytes: await blob.arrayBuffer(), width: width * ratio, height: height * ratio };

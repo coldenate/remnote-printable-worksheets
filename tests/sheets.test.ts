@@ -53,3 +53,30 @@ test('empty, excessive, cancelled and unprintable exports do not emit a partial 
   await assert.rejects(pdf.generate(worksheet(sample, 'Study sheet'), 'A4', AbortSignal.abort()), { name: 'AbortError' });
   await assert.rejects(pdf.generate(worksheet([{ ...sample[0], question: '\u0378' }], 'Practice test'), 'A4', signal), /U\+0378/);
 });
+
+test('the renderer can yield on engines without Promise.withResolvers', async t => {
+  let elapsed = 0;
+  t.mock.method(performance, 'now', () => (elapsed += 40));
+  t.mock.method(Promise, 'withResolvers', () => { throw new Error('ES2024 API unavailable'); });
+  const result = await pdf.generate(worksheet([sample[0]], 'Practice test'), 'Letter', signal);
+  assert.equal(result.pages, 1);
+  assert.ok(elapsed >= 80);
+});
+
+test('cancelled or over-budget image encoding cannot reach PDF embedding', async () => {
+  for (const abort of [true, false]) {
+    const controller = new AbortController();
+    const shaped = printer(readFileSync('assets/Lato-Regular.ttf'), {
+      supports: () => true,
+      measure: () => 12,
+      render: async () => {
+        if (abort) controller.abort();
+        return { bytes: { byteLength: 40_000_001 } as ArrayBuffer, width: 12, height: 12 };
+      },
+    });
+    const sheet = worksheet([{ ...sample[0], question: '漢' }], 'Practice test');
+    const pending = shaped.generate(sheet, 'Letter', controller.signal);
+    if (abort) await assert.rejects(pending, { name: 'AbortError' });
+    else await assert.rejects(pending, /too large/);
+  }
+});
