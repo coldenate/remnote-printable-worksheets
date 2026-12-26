@@ -106,3 +106,43 @@ test('cancellation during read stops traversal and discards results', async () =
   }, controller.signal), { name: 'AbortError' });
   assert.deepEqual(ids, ['1', '2']);
 });
+
+test('malformed SDK records are counted and skipped without losing neighboring cards', async () => {
+  const bad: Partial<OutlineRem>[] = [
+    { text: [null as never] },
+    { text: 'not an array' as never },
+    { backText: [{ i: 'm', text: 42 as never }] },
+    { children: 'not an array' as never },
+    { getCards: async () => null as never },
+    { getCards: async () => [null as never] },
+    { getCards: async () => [{ type: 'forward' }, { type: 'unknown' }] as never },
+    { getEnablePractice: async () => 'false' as never },
+  ];
+  const ids = bad.map((_, i) => String(i));
+  const deck = await read(['first', ...ids, 'last'], async id => rem(id, bad[Number(id)]));
+  assert.deepEqual(deck.cards.map(c => c.question), ['first', 'last']);
+  assert.equal(deck.skipped, bad.length);
+  assert.equal(deck.reasons.get('Malformed data'), bad.length - 1);
+  assert.equal(deck.reasons.get('Practice disabled'), 1);
+});
+
+test('malformed selections cannot turn into arbitrary Rem lookups', async () => {
+  const ids: string[] = [];
+  const find = async (id: string) => { ids.push(id); return rem(id); };
+  await assert.rejects(read('abc' as never, find), /selection/i);
+  const deck = await read(['', null as never, 'valid'], find);
+  assert.deepEqual(ids, ['valid']);
+  assert.equal(deck.skipped, 2);
+});
+
+test('cancellation while converting text skips font checks and further reads', async () => {
+  const controller = new AbortController();
+  let reads = 0, probes = 0;
+  await assert.rejects(scan({ roots: ['one', 'two'], moreRoots: false }, {
+    find: async id => { reads++; return rem(id); },
+    plain: async () => { controller.abort(); return 'Text'; },
+    unsupported: () => { probes++; return undefined; },
+  }, controller.signal, () => {}), { name: 'AbortError' });
+  assert.equal(reads, 1);
+  assert.equal(probes, 0);
+});

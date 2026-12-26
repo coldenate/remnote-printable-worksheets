@@ -27,7 +27,7 @@ Use desktop RemNote with a modern browser engine that supports `Intl.Segmenter`,
 
 The two-way choice applies across the test. Download twice for separate directions. It does not change your cards. Practice files omit solutions before layout, including image generation and metadata. A prompt can still reveal another answer if you wrote overlapping cards.
 
-- **Skipped:** missing or empty sides, plain headings, absent or disabled cards, incomplete two-way pairs, clozes, media, image occlusion, multiple choice, multiline cards and their items, descriptors, slots, portals, embedded references and complex inline content. Superscript, subscript, strikethrough and card hints are not printed. Simple emphasis becomes plain text.
+- **Skipped:** missing or empty sides, malformed text or card data, plain headings, absent or disabled cards, incomplete two-way pairs, clozes, media, image occlusion, multiple choice, multiline cards and their items, descriptors, slots, portals, embedded references and complex inline content. Superscript, subscript, strikethrough and card hints are not printed. Simple emphasis and inline code become plain text.
 - **Order and limits:** ordinary children are read depth first, once per ID. References and portals are not followed. The scan stops at 500 distinct Rem or 200 directed questions, before choosing the layout. A two-way pair normally consumes two slots, so a capped practice test may contain fewer prompts. The warning does not count unvisited items as skipped.
 - **Pagination:** long sides continue in numbered boxes. Hard line breaks remain; horizontal whitespace is normalized. Choose smaller branches above 250,000 UTF-16 units, 250 pages or 40 MB of encoded text images.
 

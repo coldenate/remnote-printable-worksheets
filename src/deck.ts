@@ -16,8 +16,10 @@ export type Deck = {
 };
 
 function complex(text?: RichTextInterface) {
+  if (text != null && !Array.isArray(text)) return 'Malformed data';
   for (const part of text ?? []) {
     if (typeof part === 'string') continue;
+    if (!part || typeof part !== 'object' || (part.i === 'm' && typeof part.text !== 'string')) return 'Malformed data';
     if (part.i === 'i' && part.blocks?.length) return 'Image occlusion';
     if (part.i === 'i' || part.i === 'a') return 'Media';
     if (part.i !== 'm') return 'Complex content';
@@ -46,15 +48,20 @@ async function inspect(rem: OutlineRem, reader: Reader, signal: AbortSignal): Pr
   ]);
   signal.throwIfAborted();
   if (choice || item || slot || multiline) return 'Complex card';
-  if (!enabled || disabled || direction === 'none') return 'Practice disabled';
+  if (enabled !== true || disabled || direction === 'none') return 'Practice disabled';
   const actual = await rem.getCards();
   signal.throwIfAborted();
+  if (!Array.isArray(actual) || actual.some(card => card?.type == null)) return 'Malformed data';
   if (actual.some(card => typeof card.type !== 'string')) return 'Cloze';
+  if (actual.some(card => card.type !== 'forward' && card.type !== 'backward')) return 'Malformed data';
   const forward = (direction === 'forward' || direction === 'both') && actual.some(card => card.type === 'forward');
   const backward = (direction === 'backward' || direction === 'both') && actual.some(card => card.type === 'backward');
   if (!forward && !backward) return 'No active card';
   if (direction === 'both' && !(forward && backward)) return 'Incomplete two-way card';
-  const [front, back] = (await Promise.all([reader.plain(rem.text), reader.plain(rem.backText)])).map(normalize);
+  const sides = await Promise.all([reader.plain(rem.text), reader.plain(rem.backText)]);
+  signal.throwIfAborted();
+  if (sides.some(side => typeof side !== 'string')) return 'Malformed data';
+  const [front, back] = sides.map(normalize);
   if (!front || !back) return 'Empty side';
   const code = reader.unsupported(front) ?? reader.unsupported(back);
   if (code) return `Unsupported character (${code})`;
@@ -65,6 +72,7 @@ async function inspect(rem: OutlineRem, reader: Reader, signal: AbortSignal): Pr
 }
 
 export async function scan(selection: Selection, reader: Reader, signal: AbortSignal, progress: (count: number) => void) {
+  if (!Array.isArray(selection?.roots)) throw new Error('Invalid worksheet selection.');
   const deck: Deck = { cards: [], visited: 0, skipped: 0, reasons: new Map() };
   const seen = new Set<string>();
   // Keep a cursor per level instead of copying potentially wide child lists onto the stack.
@@ -80,10 +88,11 @@ export async function scan(selection: Selection, reader: Reader, signal: AbortSi
     seen.add(id);
     deck.visited++;
     progress(deck.visited);
-    const rem = await reader.find(id);
+    const rem = typeof id === 'string' && id ? await reader.find(id) : undefined;
     signal.throwIfAborted();
-    if (rem?.type !== RemType.PORTAL && rem?.children?.length) stack.push(rem.children.values());
-    const result = rem ? await inspect(rem, reader, signal) : 'Unavailable Rem';
+    const invalidChildren = rem?.children != null && !Array.isArray(rem.children);
+    if (!invalidChildren && rem?.type !== RemType.PORTAL && rem?.children?.length) stack.push(rem.children.values());
+    const result = invalidChildren ? 'Malformed data' : rem ? await inspect(rem, reader, signal) : 'Unavailable Rem';
     signal.throwIfAborted();
     if (typeof result === 'string') {
       deck.skipped++;
