@@ -1,0 +1,5 @@
+# Printable Flashcard Worksheets
+
+## 1.1.0 · Unreleased
+
+Added multilingual text handling and clarified supported card types. Updated the icon, illustrated guide and third-party acknowledgments. The test runner no longer requires a local IPC socket.

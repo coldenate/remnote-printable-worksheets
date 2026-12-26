@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printable Flashcard Worksheets</title><link rel="stylesheet" href="App.css" crossorigin="anonymous"></head>
+<body><script>
+  const widget = new URLSearchParams(location.search).get('widgetName');
+  if (widget === 'index' || widget === 'worksheet') {
+    const script = document.createElement('script');
+    script.src = widget + '.js';
+    document.body.append(script);
+  }
+</script></body></html>

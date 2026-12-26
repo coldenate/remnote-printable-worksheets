@@ -1,0 +1,12 @@
+{
+  "manifestVersion": 1,
+  "id": "remnote-printable-worksheets",
+  "name": "Printable Flashcard Worksheets",
+  "version": { "major": 1, "minor": 1, "patch": 0 },
+  "author": "coldenate",
+  "repoUrl": "https://github.com/coldenate/remnote-printable-worksheets",
+  "description": "Turn basic multilingual text cards into local study sheets and practice tests on Letter or A4.",
+  "requestNative": false,
+  "enableOnMobile": false,
+  "requiredScopes": [{ "type": "All", "level": "Read" }]
+}

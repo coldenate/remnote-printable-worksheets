@@ -1,0 +1,36 @@
+name: Verify plugin
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.15.0'
+      - name: Verify root and dependencies
+        run: |
+          test -f package-lock.json
+          test "$(npm prefix)" = "$PWD"
+          npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run validate
+      - run: |
+          set -o pipefail
+          node node_modules/@remnote/plugin-sdk/scripts/index.js validate | tee "$RUNNER_TEMP/validation"
+          grep -q 'All good!' "$RUNNER_TEMP/validation"
+      - run: npm run build
+      - name: Check production archive
+        run: |
+          unzip -tq PluginZip.zip
+          unzip -p PluginZip.zip manifest.json | cmp - public/manifest.json
+          unzip -p PluginZip.zip logo.svg | cmp - public/logo.svg
+          sha256sum PluginZip.zip
+      - name: Check production dependency advisories
+        run: npm audit --omit=dev --audit-level=high
