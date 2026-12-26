@@ -9,3 +9,5 @@ Malformed text and card records are counted as skipped. Cancelling during text c
 PDF rendering and canvas encoding no longer require the ES2024 `Promise.withResolvers` API.
 
 Closing the window discards the preview and download even when the host takes time to dismiss it. Oversized layouts stop before rendering a preview.
+
+Practice lines and selected options stay visible in forced-colors mode.
