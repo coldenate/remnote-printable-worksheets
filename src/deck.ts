@@ -2,6 +2,8 @@ import { BuiltInPowerupCodes as Power, RemType, type PluginRem, type RichTextInt
 
 export const REM_LIMIT = 500;
 const CARD_LIMIT = 200;
+// Invalid and repeated links cost work even though they do not trigger SDK reads.
+const ENTRY_LIMIT = REM_LIMIT * 10;
 export type Card = { question: string; answer: string; reverse: boolean; twoWay?: boolean };
 export type Selection = { roots: string[]; moreRoots: boolean };
 export type OutlineRem = Pick<PluginRem, 'children' | 'type' | 'text' | 'backText' | 'getCards' |
@@ -13,6 +15,7 @@ export type Reader = {
 };
 export type Deck = {
   cards: Card[]; visited: number; skipped: number; reasons: Map<string, number>; limit?: string;
+  invalidLinks?: boolean;
 };
 
 function complex(text?: RichTextInterface) {
@@ -51,9 +54,13 @@ async function inspect(rem: OutlineRem, reader: Reader, signal: AbortSignal): Pr
   if (enabled !== true || disabled || direction === 'none') return 'Practice disabled';
   const actual = await rem.getCards();
   signal.throwIfAborted();
-  if (!Array.isArray(actual) || actual.some(card => card?.type == null)) return 'Malformed data';
-  if (actual.some(card => typeof card.type !== 'string')) return 'Cloze';
-  if (actual.some(card => card.type !== 'forward' && card.type !== 'backward')) return 'Malformed data';
+  if (!Array.isArray(actual)) return 'Malformed data';
+  if (actual.length > 2) return 'Complex card';
+  for (const card of actual) {
+    if (card?.type == null) return 'Malformed data';
+    if (typeof card.type !== 'string') return 'Cloze';
+    if (card.type !== 'forward' && card.type !== 'backward') return 'Malformed data';
+  }
   const forward = (direction === 'forward' || direction === 'both') && actual.some(card => card.type === 'forward');
   const backward = (direction === 'backward' || direction === 'both') && actual.some(card => card.type === 'backward');
   if (!forward && !backward) return 'No active card';
@@ -76,23 +83,29 @@ export async function scan(selection: Selection, reader: Reader, signal: AbortSi
   const deck: Deck = { cards: [], visited: 0, skipped: 0, reasons: new Map() };
   const seen = new Set<string>();
   // Keep a cursor per level instead of copying potentially wide child lists onto the stack.
-  const stack = [selection.roots.values()];
+  const stack = [{ ids: selection.roots, next: 0 }];
+  let entries = 0;
   while (stack.length) {
     signal.throwIfAborted();
-    const next = stack[stack.length - 1].next();
-    if (next.done) { stack.pop(); continue; }
-    const id = next.value;
+    const level = stack[stack.length - 1];
+    if (level.next >= level.ids.length) { stack.pop(); continue; }
+    if (entries === ENTRY_LIMIT) { deck.limit = `${ENTRY_LIMIT} outline entries`; break; }
+    entries++;
+    const id = level.ids[level.next++];
+    if (typeof id !== 'string' || !id.trim()) { deck.invalidLinks = true; continue; }
     if (seen.has(id)) continue;
     if (deck.cards.length === CARD_LIMIT) { deck.limit = '200 questions'; break; }
     if (seen.size === REM_LIMIT) { deck.limit = '500 Rem'; break; }
     seen.add(id);
     deck.visited++;
     progress(deck.visited);
-    const rem = typeof id === 'string' && id ? await reader.find(id) : undefined;
+    const rem = await reader.find(id);
     signal.throwIfAborted();
-    const invalidChildren = rem?.children != null && !Array.isArray(rem.children);
-    if (!invalidChildren && rem?.type !== RemType.PORTAL && rem?.children?.length) stack.push(rem.children.values());
-    const result = invalidChildren ? 'Malformed data' : rem ? await inspect(rem, reader, signal) : 'Unavailable Rem';
+    if (rem?.type !== RemType.PORTAL && rem?.children != null) {
+      if (!Array.isArray(rem.children)) deck.invalidLinks = true;
+      else if (rem.children.length) stack.push({ ids: rem.children, next: 0 });
+    }
+    const result = rem ? await inspect(rem, reader, signal) : 'Unavailable Rem';
     signal.throwIfAborted();
     if (typeof result === 'string') {
       deck.skipped++;

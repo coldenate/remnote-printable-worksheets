@@ -112,7 +112,6 @@ test('malformed SDK records are counted and skipped without losing neighboring c
     { text: [null as never] },
     { text: 'not an array' as never },
     { backText: [{ i: 'm', text: 42 as never }] },
-    { children: 'not an array' as never },
     { getCards: async () => null as never },
     { getCards: async () => [null as never] },
     { getCards: async () => [{ type: 'forward' }, { type: 'unknown' }] as never },
@@ -128,11 +127,51 @@ test('malformed SDK records are counted and skipped without losing neighboring c
 
 test('malformed selections cannot turn into arbitrary Rem lookups', async () => {
   const ids: string[] = [];
-  const find = async (id: string) => { ids.push(id); return rem(id); };
+  const find = async (id: string) => {
+    ids.push(id);
+    return rem(id, { children: id === 'valid' ? [null as never, 99 as never, 'next'] : 'not an array' as never });
+  };
   await assert.rejects(read('abc' as never, find), /selection/i);
-  const deck = await read(['', null as never, 'valid'], find);
-  assert.deepEqual(ids, ['valid']);
-  assert.equal(deck.skipped, 2);
+  const deck = await read(['', null as never, '  ', 'valid'], find);
+  assert.deepEqual(ids, ['valid', 'next']);
+  assert.equal(deck.visited, 2);
+  assert.equal(deck.cards.length, 2);
+  assert.equal(deck.skipped, 0);
+  assert.equal(deck.invalidLinks, true);
+});
+
+test('a run of duplicate child IDs is bounded and marked as a partial scan', async () => {
+  const children = Array(200_000).fill('root');
+  children.push('unreached');
+  const ids: string[] = [];
+  const deck = await read(['root'], async id => {
+    ids.push(id);
+    return rem(id, { children });
+  });
+  assert.deepEqual(ids, ['root']);
+  assert.equal(deck.cards.length, 1);
+  assert.equal(deck.limit, '5000 outline entries');
+  const exact = await read(['root'], async id => rem(id, { children: Array(4_999).fill('root') }));
+  assert.equal(exact.limit, undefined);
+});
+
+test('overlapping and malformed links still leave room for 500 real Rem', async () => {
+  const children = Array.from({ length: 499 }, (_, i) => [i as never, String(i), String(i)]).flat();
+  const deck = await read(['root'], async id => rem(id, {
+    children: id === 'root' ? children : [], backText: undefined,
+  }));
+  assert.equal(deck.visited, 500);
+  assert.equal(deck.skipped, 500);
+  assert.equal(deck.limit, undefined);
+  assert.equal(deck.invalidLinks, true);
+});
+
+test('oversized card metadata cannot produce repeated prompts or hide valid siblings', async () => {
+  const deck = await read(['corrupt', 'valid'], async id => id === 'valid' ? rem(id) : rem(id, {
+    getCards: async () => Array(100_000).fill({ type: 'forward' }),
+  }));
+  assert.deepEqual(deck.cards.map(c => c.question), ['valid']);
+  assert.equal(deck.skipped, 1);
 });
 
 test('cancellation while converting text skips font checks and further reads', async () => {

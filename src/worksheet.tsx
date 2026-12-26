@@ -44,6 +44,7 @@ function Preview({ deck }: { deck: Deck }) {
       </details> : <span>0 skipped</span>}
     </div>
     {deck.limit && <p role="alert">Scan stopped at {deck.limit} before layout selection. Select a smaller outline to include the rest.</p>}
+    {deck.invalidLinks && <p role="alert">Some outline links were invalid and could not be followed.</p>}
     {!count ? <p>No printable cards. Select an outline with enabled basic text cards and both sides filled in.</p> : <>
       <div className="settings">
         <fieldset><legend>Layout</legend>

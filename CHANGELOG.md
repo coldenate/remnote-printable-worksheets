@@ -11,3 +11,5 @@ PDF rendering and canvas encoding no longer require the ES2024 `Promise.withReso
 Closing the window discards the preview and download even when the host takes time to dismiss it. Oversized layouts stop before rendering a preview.
 
 Practice lines and selected options stay visible in forced-colors mode.
+
+Repeated and invalid links now have a separate traversal limit. The preview flags ignored links and partial scans.
