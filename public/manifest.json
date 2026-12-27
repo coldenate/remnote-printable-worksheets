@@ -5,7 +5,9 @@
   "version": { "major": 1, "minor": 1, "patch": 0 },
   "author": "coldenate",
   "repoUrl": "https://github.com/coldenate/remnote-printable-worksheets",
-  "description": "Turn basic multilingual text cards into local study sheets and practice tests on Letter or A4.",
+  "supportUrl": "https://github.com/coldenate/remnote-printable-worksheets/issues",
+  "changelogUrl": "https://github.com/coldenate/remnote-printable-worksheets/blob/main/CHANGELOG.md",
+  "description": "Turn basic text flashcards into a PDF study sheet with answers or a practice test with writing space. Choose A4 or Letter and preview before printing.",
   "requestNative": false,
   "enableOnMobile": false,
   "requiredScopes": [{ "type": "All", "level": "Read" }]

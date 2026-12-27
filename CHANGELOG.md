@@ -1,10 +1,10 @@
 # Printable Flashcard Worksheets
 
-## 1.1.0 · Unreleased
+## 1.1.0
 
-Licensed the plugin under MIT and included the license in the installation ZIP.
+Added a RemNote Guest screenshot, a quick start guide and direct links to support and version history. Included the MIT license in the plugin package.
 
-Added multilingual text handling and clarified supported card types. Updated the icon, illustrated guide and third-party acknowledgments. The test runner no longer requires a local IPC socket.
+Added multilingual text handling and clarified supported card types. Updated the icon, user guide and third-party acknowledgments. The test runner no longer requires a local IPC socket.
 
 Malformed text and card records are counted as skipped. Cancelling during text conversion now stops font checks.
 

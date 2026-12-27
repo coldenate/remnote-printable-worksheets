@@ -32,6 +32,7 @@ jobs:
           unzip -p PluginZip.zip LICENSE.txt | cmp - LICENSE.txt
           unzip -p PluginZip.zip manifest.json | cmp - public/manifest.json
           unzip -p PluginZip.zip logo.svg | cmp - public/logo.svg
+          unzip -p PluginZip.zip screenshot.png | cmp - public/screenshot.png
           sha256sum PluginZip.zip
       - name: Check production dependency advisories
         run: npm audit --omit=dev --audit-level=high
