@@ -23,6 +23,8 @@ Copyright (c) 2018-2021 Josh Junon
 ms
 Copyright (c) 2020 Vercel, Inc.
 Copyright (c) 2016 Zeit, Inc.
+Zod (bundled SDK)
+Copyright (c) 2020 Colin McDonnell
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

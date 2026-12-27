@@ -27,8 +27,8 @@ Use desktop RemNote with a modern browser engine that supports `Intl.Segmenter`,
 
 The two-way choice applies across the test. Download twice for separate directions. It does not change your cards. Practice files omit solutions before layout, including image generation and metadata. A prompt can still reveal another answer if you wrote overlapping cards.
 
-- **Skipped:** missing or empty sides, plain headings, absent or disabled cards, incomplete two-way pairs, clozes, media, image occlusion, multiple choice, multiline cards and their items, descriptors, slots, portals, embedded references and complex inline content. Superscript, subscript, strikethrough and card hints are not printed. Simple emphasis becomes plain text.
-- **Order and limits:** ordinary children are read depth first, once per ID. References and portals are not followed. The scan stops at 500 distinct Rem or 200 directed questions, before choosing the layout. A two-way pair normally consumes two slots, so a capped practice test may contain fewer prompts. The warning does not count unvisited items as skipped.
+- **Skipped:** missing or empty sides, malformed text or card data, plain headings, absent or disabled cards, incomplete two-way pairs, clozes, media, image occlusion, multiple choice, multiline cards and their items, descriptors, slots, portals, embedded references and complex inline content. Superscript, subscript, strikethrough and card hints are not printed. Simple emphasis and inline code become plain text.
+- **Order and limits:** ordinary children are read depth first, once per ID. References and portals are not followed. The scan stops at 500 distinct Rem or 200 directed questions, before choosing the layout. A separate limit of 5,000 outline entries bounds work on repeated or invalid links. A two-way pair normally consumes two slots, so a capped practice test may contain fewer prompts. Warnings flag invalid links and partial scans. Only visited Rem can count as skipped.
 - **Pagination:** long sides continue in numbered boxes. Hard line breaks remain; horizontal whitespace is normalized. Choose smaller branches above 250,000 UTF-16 units, 250 pages or 40 MB of encoded text images.
 
 ### Languages and print quality
@@ -45,7 +45,7 @@ The sandbox requests **All:Read** because selected roots may span branches and f
 
 - **No printable cards?** Select a parent with enabled basic cards and inspect the skipped reasons. A focused plain note alone has no questions.
 - **No file?** Wait for the page count, then activate **Download PDF** directly. Check sandbox download permissions. If the layout is too large or a line cannot be shaped safely, try a smaller selection.
-- **Reset or remove:** press Escape or **Close** to discard the preview and settings. Disable or remove the plugin in plugin settings. Downloaded PDFs remain on disk until you delete them.
+- **Reset or remove:** press Escape or **Close** to discard the preview and settings. If the window stays open with a close error, press **Close** again. Disable or remove the plugin in plugin settings. Downloaded PDFs remain on disk until you delete them.
 
 ## Build and check
 
@@ -63,4 +63,6 @@ The build produces `dist/` and `PluginZip.zip`. For a multilingual visual check,
 
 ## Licenses
 
-Lato Regular is distributed under the SIL Open Font License 1.1 (`assets/OFL.txt`). See `assets/NOTICES.txt` and `assets/Apache-2.0.txt` in source, or `OFL.txt` and `THIRD-PARTY.txt` in the installation package, for font and dependency notices. No separate license for the plugin source is specified.
+Copyright © 2026 coldenate. This plugin is available under the [MIT License](LICENSE.txt).
+
+Lato Regular is distributed under the SIL Open Font License 1.1 (`assets/OFL.txt`). See `assets/NOTICES.txt` and `assets/Apache-2.0.txt` in source, or `OFL.txt` and `THIRD-PARTY.txt` in the installation package, for font and dependency notices.

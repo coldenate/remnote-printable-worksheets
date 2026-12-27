@@ -1,7 +1,7 @@
 import { renderWidget, usePlugin, WidgetLocation } from '@remnote/plugin-sdk';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { scan, type Deck, type Selection } from './deck';
-import { printer, worksheet, type Direction, type Mode, type Paper } from './pdf';
+import { exceedsTextLimit, printer, worksheet, type Direction, type Mode, type Paper } from './pdf';
 import lato from '../assets/Lato-Regular.ttf';
 import { browserShaper } from './browser';
 
@@ -13,7 +13,8 @@ function Preview({ deck }: { deck: Deck }) {
   const [direction, setDirection] = useState<Direction>('Forward');
   const sheet = useMemo(() => worksheet(deck.cards, mode, direction), [deck, mode, direction]);
   const [result, setResult] = useState<{ url: string; pages: number } | string>();
-  useEffect(() => {
+  // Revoke the previous download synchronously when the preview changes or closes.
+  useLayoutEffect(() => {
     if (!sheet.rows.length) return;
     const controller = new AbortController();
     let url: string | undefined;
@@ -43,6 +44,7 @@ function Preview({ deck }: { deck: Deck }) {
       </details> : <span>0 skipped</span>}
     </div>
     {deck.limit && <p role="alert">Scan stopped at {deck.limit} before layout selection. Select a smaller outline to include the rest.</p>}
+    {deck.invalidLinks && <p role="alert">Some outline links were invalid and could not be followed.</p>}
     {!count ? <p>No printable cards. Select an outline with enabled basic text cards and both sides filled in.</p> : <>
       <div className="settings">
         <fieldset><legend>Layout</legend>
@@ -66,13 +68,13 @@ function Preview({ deck }: { deck: Deck }) {
       </fieldset>}
       <p>{chooseDirection ? 'One prompt per two-way card. Other cards keep their enabled direction.'
         : practice ? 'Write your answers on the blank lines.' : 'Each answer appears below its question.'}</p>
-      <section className="paper" aria-label="Question preview" tabIndex={0}>
+      {!exceedsTextLimit(sheet.rows) && <section className="paper" aria-label="Question preview" tabIndex={0}>
         {sheet.rows.map((row, index) => <article key={index}>
           <h2>{index + 1} &nbsp;/&nbsp; Question{row.reverse && ' · Reverse'}</h2>
           <div dir="auto">{row.prompt}</div>
           {row.solution === null ? <div className="lines" aria-hidden="true"/> : <><h3>Answer</h3><div dir="auto">{row.solution}</div></>}
         </article>)}
-      </section>
+      </section>}
       <footer>
         <span role="status">{typeof result === 'string' ? result : result ? `${result.pages} ${result.pages === 1 ? 'page' : 'pages'} · ${paper} PDF` : 'Preparing PDF…'}</span>
         {result && typeof result !== 'string' && <a className="save" href={result.url} download={`${practice ? 'practice-test' : 'study-sheet'}${chooseDirection ? '-' + direction.toLowerCase() : ''}-${paper}.pdf`}>
@@ -88,12 +90,22 @@ function Worksheet() {
   const plugin = usePlugin();
   const [deck, setDeck] = useState<Deck>();
   const [count, setCount] = useState(0);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string>();
+  const [closing, setClosing] = useState(false);
   const [stop] = useState(() => new AbortController());
   const close = useRef<HTMLButtonElement>(null);
-  function dismiss() {
+  async function dismiss() {
+    if (closing) return;
     stop.abort();
-    void plugin.widget.closePopup(true);
+    setDeck(undefined);
+    setError(undefined);
+    setClosing(true);
+    try {
+      await plugin.widget.closePopup(true);
+    } catch {
+      setError('Could not close this window. Try Close again.');
+      setClosing(false);
+    }
   }
   useEffect(() => {
     close.current?.focus();
@@ -107,24 +119,27 @@ function Worksheet() {
       }, signal, setCount);
       if (!signal.aborted) setDeck(data);
     }
-    load().catch(() => { if (!signal.aborted) setError(true); });
+    load().catch(() => {
+      if (!signal.aborted) setError('Could not read this outline. Close and reselect the Rem, then try again.');
+    });
     return () => stop.abort();
   }, [plugin, stop]);
-  return <main className="worksheet" onKeyDown={event => {
+  return <main className="worksheet" tabIndex={-1} onKeyDown={event => {
     if (event.key === 'Escape') dismiss();
     if (event.key === 'Tab') {
       const controls = event.currentTarget.querySelectorAll<HTMLElement>('button,summary,input:checked,[tabindex="0"],a[href]');
       const first = controls[0], last = controls[controls.length - 1];
-      if (event.target === (event.shiftKey ? first : last)) {
+      if (event.target === event.currentTarget || event.target === (event.shiftKey ? first : last)) {
         event.preventDefault();
         (event.shiftKey ? last : first).focus();
       }
     }
   }}>
     <header><h1>Printable Flashcard Worksheets</h1>
-      <button ref={close} onClick={dismiss}>{deck || error ? 'Close' : 'Cancel'}</button>
+      <button ref={close} onClick={dismiss}>{deck || error || closing ? 'Close' : 'Cancel'}</button>
     </header>
-    {error ? <p role="alert">Could not read this outline. Close and reselect the Rem, then try again.</p>
+    {error ? <p role="alert">{error}</p>
+      : closing ? <p role="status">Closing…</p>
       : deck ? <Preview deck={deck}/> : <p role="status">Reading outline… {count} Rem</p>}
   </main>;
 }

@@ -27,6 +27,10 @@ export function worksheet(cards: readonly Card[], mode: Mode, direction: Directi
   return { mode, rows };
 }
 
+export function exceedsTextLimit(rows: Worksheet['rows']) {
+  return rows.reduce((n, item) => n + item.prompt.length + (item.solution?.length ?? 0), 0) > 250_000;
+}
+
 const margin = 42, inset = 14, frame = 42, gap = 12, writingRows = 5;
 const ink = rgb(.10, .15, .21), muted = rgb(.27, .33, .4), rule = rgb(.65, .69, .73);
 const tooLarge = 'This worksheet is too large. Select a smaller branch and try again.';
@@ -99,8 +103,7 @@ export function printer(bytes: Uint8Array, shaper?: Shaper) {
   async function generate({ mode, rows: content }: Worksheet, paper: Paper, signal: AbortSignal) {
     signal.throwIfAborted();
     if (!content.length) throw new Error('No questions to print.');
-    const length = content.reduce((n, item) => n + item.prompt.length + (item.solution?.length ?? 0), 0);
-    if (length > 250_000) throw new Error(tooLarge);
+    if (exceedsTextLimit(content)) throw new Error(tooLarge);
     const doc = await PDFDocument.create();
     doc.setTitle(mode);
     doc.registerFontkit(fontkit);
@@ -124,9 +127,7 @@ export function printer(bytes: Uint8Array, shaper?: Shaper) {
       if (y - frame - rows * line < bottom) page = undefined;
       do {
         if (performance.now() - lastYield > 30) {
-          const { promise, resolve } = Promise.withResolvers<void>();
-          setTimeout(resolve, 0);
-          await promise;
+          await new Promise<void>(resolve => setTimeout(resolve, 0));
           lastYield = performance.now();
         }
         signal.throwIfAborted();
