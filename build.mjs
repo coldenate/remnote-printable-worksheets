@@ -12,7 +12,7 @@ const { outputFiles } = await build({
   define: { 'process.env.NODE_ENV': '"production"' },
 });
 const files = Object.fromEntries(outputFiles.map(file => [basename(file.path), file.contents]));
-for (const path of ['public/index.html', 'public/manifest.json', 'public/logo.svg', 'public/workflow.svg', 'assets/OFL.txt']) {
+for (const path of ['LICENSE.txt', 'public/index.html', 'public/manifest.json', 'public/logo.svg', 'public/workflow.svg', 'assets/OFL.txt']) {
   files[basename(path)] = await readFile(path);
 }
 const readme = await readFile('README.md', 'utf8');

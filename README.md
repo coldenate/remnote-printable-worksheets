@@ -63,4 +63,6 @@ The build produces `dist/` and `PluginZip.zip`. For a multilingual visual check,
 
 ## Licenses
 
-Lato Regular is distributed under the SIL Open Font License 1.1 (`assets/OFL.txt`). See `assets/NOTICES.txt` and `assets/Apache-2.0.txt` in source, or `OFL.txt` and `THIRD-PARTY.txt` in the installation package, for font and dependency notices. No separate license for the plugin source is specified.
+Copyright © 2026 coldenate. This plugin is available under the [MIT License](LICENSE.txt).
+
+Lato Regular is distributed under the SIL Open Font License 1.1 (`assets/OFL.txt`). See `assets/NOTICES.txt` and `assets/Apache-2.0.txt` in source, or `OFL.txt` and `THIRD-PARTY.txt` in the installation package, for font and dependency notices.

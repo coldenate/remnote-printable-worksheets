@@ -29,6 +29,7 @@ jobs:
       - name: Check production archive
         run: |
           unzip -tq PluginZip.zip
+          unzip -p PluginZip.zip LICENSE.txt | cmp - LICENSE.txt
           unzip -p PluginZip.zip manifest.json | cmp - public/manifest.json
           unzip -p PluginZip.zip logo.svg | cmp - public/logo.svg
           sha256sum PluginZip.zip
