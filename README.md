@@ -1,6 +1,10 @@
 # Printable Flashcard Worksheets
 
+[![Install from the RemNote marketplace](https://raw.githubusercontent.com/coldenate/remnote-printable-worksheets/main/.github/badges/remnote.svg)](https://www.remnote.com/plugins/remnote-printable-worksheets) [![GitHub release v1.1.0](https://raw.githubusercontent.com/coldenate/remnote-printable-worksheets/main/.github/badges/v1.1.0.svg)](https://github.com/coldenate/remnote-printable-worksheets/releases/tag/v1.1.0)
+
 Turn a branch of basic text cards into a PDF. Choose **Study sheet** to review questions with their answers or **Practice test** to leave space for handwriting. Both layouts support US Letter and A4.
+
+[Install from the RemNote marketplace](https://www.remnote.com/plugins/remnote-printable-worksheets) or search for **Printable Flashcard Worksheets** in **Settings → Plugins**.
 
 ![Study sheet in RemNote Guest showing four questions on US Letter paper. Wind appears beneath the question about surface currents.](public/screenshot.png)
 
