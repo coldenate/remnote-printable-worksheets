@@ -1,9 +1,12 @@
+import '../src/worksheet';
+import { checkPopupKeys } from './popup';
 import { PDFDocument, PageSizes } from 'pdf-lib';
 import { browserShaper } from '../src/browser';
 import { printer, worksheet } from '../src/pdf';
 import lato from '../assets/Lato-Regular.ttf';
 
 async function run() {
+  checkPopupKeys();
   const shaper = await browserShaper(lato);
   if (!shaper) throw new Error('Cannot load the browser fonts or canvas.');
   if (shaper.supports('\u0378')) throw new Error('The missing-glyph probe did not intercept an uncovered character.');

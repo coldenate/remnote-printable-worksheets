@@ -124,12 +124,12 @@ function Worksheet() {
     });
     return () => stop.abort();
   }, [plugin, stop]);
-  return <main className="worksheet" onKeyDown={event => {
+  return <main className="worksheet" tabIndex={-1} onKeyDown={event => {
     if (event.key === 'Escape') dismiss();
     if (event.key === 'Tab') {
       const controls = event.currentTarget.querySelectorAll<HTMLElement>('button,summary,input:checked,[tabindex="0"],a[href]');
       const first = controls[0], last = controls[controls.length - 1];
-      if (event.target === (event.shiftKey ? first : last)) {
+      if (event.target === event.currentTarget || event.target === (event.shiftKey ? first : last)) {
         event.preventDefault();
         (event.shiftKey ? last : first).focus();
       }
